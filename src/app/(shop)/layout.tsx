@@ -1,0 +1,20 @@
+import Header from '@/components/layout/Header';
+import Footer from '@/components/layout/Footer';
+import LiveChat from '@/components/chat/LiveChat';
+
+export default function ShopLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <>
+      <Header />
+      <main className="flex-1">
+        {children}
+      </main>
+      <Footer />
+      <LiveChat />
+    </>
+  );
+}

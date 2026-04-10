@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      String   @default("USER") // ADMIN or USER
+  phone     String?
+  document  String?  // CPF/CNPJ
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+model Product {
+  id             String   @id @default(uuid())
+  name           String
+  description    String
+  price          Float
+  stock          Int      @default(0)
+  imageUrl       String?
+  images         String?  // JSON stringified array of images
+  sizes          String?  // JSON stringified array of sizes (e.g., ["P", "M", "G"])
+  colors         String?  // JSON stringified array of colors
+  category       String   @default("CAMISETAS")
+  isBestSeller   Boolean  @default(false)
+  isNewArrival   Boolean  @default(false)
+  verseReference String?  // e.g., "João 3:16"
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  orderItems      OrderItem[]
+  stockMovements  StockMovement[]
+  collectionItems CollectionProduct[]
+}
+
+model Order {
+  id            String   @id @default(uuid())
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  customerName  String?
+  customerEmail String?
+  customerDoc   String?  // CPF/CNPJ
+  customerPhone String?
+  total         Float
+  status        String   @default("PENDING") // PENDING, PAID, PREPARING, SHIPPED, DELIVERED, CANCELLED
+  paymentId     String?  // Asaas payment ID
+  paymentMethod String?  // PIX, CREDIT_CARD, BOLETO
+  shippingCpf   String?
+  shippingCep   String?
+  shippingAddress String? // Street, Number, Complement
+  shippingCity  String?
+  shippingState String?
+  trackingCode  String?
+  items         OrderItem[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+  size      String?
+  color     String?
+}
+
+model Finance {
+  id          String   @id @default(uuid())
+  type        String   // INFLOW, OUTFLOW
+  amount      Float
+  description String
+  date        DateTime @default(now())
+  category    String?  // e.g., "VENDAS", "FORNECEDOR", "MARKETING"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model StockMovement {
+  id          String   @id @default(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id])
+  type        String   // IN, OUT
+  quantity    Int
+  description String?  // "Entrada de estoque", "Venda de produto"
+  reason      String?
+  createdAt   DateTime @default(now())
+}
+
+model HeroSlide {
+  id          String   @id @default(uuid())
+  imageUrl    String
+  title       String
+  subtitle    String?
+  description String?
+  ctaText     String?
+  ctaHref     String?
+  order       Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Collection {
+  id             String   @id @default(uuid())
+  name           String
+  slug           String   @unique
+  description    String?
+  showOnHomepage Boolean  @default(true)
+  order          Int      @default(0)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  products       CollectionProduct[]
+}
+
+model CollectionProduct {
+  id           String     @id @default(uuid())
+  collectionId String
+  collection   Collection @relation(fields: [collectionId], references: [id])
+  productId    String
+  product      Product    @relation(fields: [productId], references: [id])
+  order        Int        @default(0)
+
+  @@unique([collectionId, productId])
+}
+
+model SiteTheme {
+  id                  String   @id @default(uuid())
+  primaryColor        String   @default("#D4AF37")
+  primaryForeground   String   @default("#ffffff")
+  backgroundColor     String   @default("#ffffff")
+  foregroundColor     String   @default("#121212")
+  secondaryColor      String   @default("#2C2C2C")
+  secondaryForeground String   @default("#ffffff")
+  mutedColor          String   @default("#f3f4f6")
+  mutedForeground     String   @default("#6b7280")
+  borderColor         String   @default("#e5e7eb")
+  headerBg            String   @default("#ffffff")
+  headerText          String   @default("#121212")
+  buttonBg            String   @default("#000000")
+  buttonText          String   @default("#ffffff")
+  
+  // Customizações de Layout / Módulos da Home
+  showInspirational   Boolean  @default(true)
+  inspirationalText   String   @default("Tudo o que fizerem, façam de todo o coração, como para o Senhor, e não para os homens.")
+  inspirationalRef    String   @default("COLOSSENSES 3:23")
+  
+  showNewsletter      Boolean  @default(true)
+  newsletterTitle     String   @default("Faça parte do movimento.")
+  newsletterText      String   @default("Receba novidades exclusivas, conteúdo inspirador e acesso antecipado a novas coleções.")
+  
+  storeName           String   @default("Holy Wear")
+  
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
